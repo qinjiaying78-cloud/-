@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简塑 · MetricCV — AI 简历高级化与数据化精修工作台</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Inter 与 Noto Sans SC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- 配置 Tailwind 主题色 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans SC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        warm: {
+                            bg: '#FAF9F5',
+                            card: '#FFFFFF',
+                            subtle: '#F4F2EC',
+                            border: '#E6E3DA',
+                            text: '#1F1E1C',
+                            muted: '#6B6A66',
+                            accent: '#D97757',
+                            accentHover: '#C26345',
+                            accentLight: '#FDF2EE',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF9F5;
+            color: #1F1E1C;
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D8D5CC;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #B8B4A9;
+        }
+
+        /* A4 简历纸张样式 */
+        .a4-paper {
+            background: #FFFFFF;
+            width: 100%;
+            max-width: 794px; /* 96dpi A4 宽度 */
+            min-height: 1123px; /* 96dpi A4 高度 */
+            padding: 36px 42px;
+            box-shadow: 0 4px 24px rgba(31, 30, 28, 0.06), 0 1px 3px rgba(31, 30, 28, 0.04);
+            border: 1px solid #EAE7DF;
+            color: #111111;
+            font-size: 13px;
+            line-height: 1.55;
+            margin: 0 auto;
+        }
+
+        /* 简历内部排版细节 */
+        .resume-section-title {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #000000;
+            border-bottom: 1.5px solid #111111;
+            padding-bottom: 3px;
+            margin-top: 14px;
+            margin-bottom: 8px;
+            letter-spacing: 0.04em;
+        }
+
+        .resume-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-top: 8px;
+            margin-bottom: 3px;
+        }
+
+        .resume-bullet {
+            position: relative;
+            padding-left: 12px;
+            margin-bottom: 4px;
+            text-align: justify;
+        }
+        .resume-bullet::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-weight: 700;
+            color: #111111;
+        }
+
+        /* 待补充数据占位符高亮 */
+        .placeholder-tag {
+            background-color: #FEF0E6;
+            color: #C2532B;
+            border: 1px dashed #D97757;
+            border-radius: 4px;
+            padding: 0 4px;
+            font-weight: 600;
+            font-size: 0.92em;
+            transition: all 0.2s;
+        }
+        .placeholder-tag:hover {
+            background-color: #FDE2D2;
+        }
+
+        /* 行内编辑聚焦样式 */
+        [contenteditable="true"]:focus {
+            outline: 2px solid rgba(217, 119, 87, 0.35);
+            border-radius: 4px;
+            background-color: rgba(250, 249, 245, 0.6);
+        }
+
+        /* 骨架屏脉冲动画 */
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .skeleton {
+            background: linear-gradient(90deg, #F0EEE8 25%, #FAF9F5 50%, #F0EEE8 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.6s infinite;
+        }
+
+        /* 纯净打印样式 (@media print) */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm 12mm;
+            }
+            body {
+                background: #FFFFFF !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #print-area-wrapper {
+                display: block !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                height: auto !important;
+            }
+            .a4-paper {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+                min-height: auto !important;
+                width: 100% !important;
+            }
+            .placeholder-tag {
+                background: transparent !important;
+                border: none !important;
+                color: #111111 !important;
+                padding: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 顶部极简导航栏 -->
+    <header class="no-print sticky top-0 z-30 bg-warm-bg/90 backdrop-blur-md border-b border-warm-border px-4 sm:px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <!-- 极简几何 Logo -->
+            <div class="w-8 h-8 rounded-lg bg-warm-text flex items-center justify-center text-white shadow-sm">
+                <svg class="w-4 h-4 text-warm-accent" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-base sm:text-lg font-bold tracking-tight text-warm-text flex items-center gap-2">
+                    简塑 · MetricCV
+                    <span class="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-warm-accentLight text-warm-accent border border-warm-accent/20">AI 数据化精修</span>
+                </h1>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3 text-xs text-warm-muted">
+            <span class="hidden md:inline-flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                严防幻觉 · 缺失数据智能标红提示
+            </span>
+        </div>
+    </header>
+
+    <!-- 全局 Toast 提示容器（替代 alert） -->
+    <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 主工作台双栏布局 -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 p-4 sm:p-6">
+
+        <!-- 左侧面板：输入与目标设定 (5列) -->
+        <section class="no-print lg:col-span-5 flex flex-col gap-4">
+            <div class="bg-warm-card rounded-2xl border border-warm-border p-5 shadow-sm flex flex-col gap-5">
+                
+                <!-- 1. 目标岗位/行业设定 -->
+                <div>
+                    <label for="target-role" class="block text-sm font-semibold text-warm-text mb-2">
+                        1. 目标岗位 / 行业方向
+                    </label>
+                    <input 
+                        type="text" 
+                        id="target-role" 
+                        value="财务管理 / 财务支持与结算"
+                        placeholder="例如：财务分析、互联网产品经理、数据分析师..."
+                        class="w-full px-3.5 py-2.5 text-sm bg-warm-bg border border-warm-border rounded-xl focus:outline-none focus:border-warm-accent focus:ring-2 focus:ring-warm-accent/15 transition-all"
+                    >
+                    <!-- 快捷行业标签 -->
+                    <div class="flex flex-wrap gap-1.5 mt-2.5">
+                        <button type="button" onclick="setRole('财务管理 / 审计与结算')" class="role-chip text-xs px-2.5 py-1 rounded-lg bg-warm-subtle hover:bg-warm-accentLight hover:text-warm-accent text-warm-muted transition-colors border border-transparent hover:border-warm-accent/20">财务/审计</button>
+                        <button type="button" onclick="setRole('互联网产品经理 / 用户运营')" class="role-chip text-xs px-2.5 py-1 rounded-lg bg-warm-subtle hover:bg-warm-accentLight hover:text-warm-accent text-warm-muted transition-colors border border-transparent hover:border-warm-accent/20">产品/运营</button>
+                        <button type="button" onclick="setRole('商业数据分析师 / BI')" class="role-chip text-xs px-2.5 py-1 rounded-lg bg-warm-subtle hover:bg-warm-accentLight hover:text-warm-accent text-warm-muted transition-colors border border-transparent hover:border-warm-accent/20">数据分析</button>
+                        <button type="button" onclick="setRole('AI 应用研发 / 全栈工程师')" class="role-chip text-xs px-2.5 py-1 rounded-lg bg-warm-subtle hover:bg-warm-accentLight hover:text-warm-accent text-warm-muted transition-colors border border-transparent hover:border-warm-accent/20">研发/AI</button>
+                        <button type="button" onclick="setRole('管理咨询 / 投行金融分析')" class="role-chip text-xs px-2.5 py-1 rounded-lg bg-warm-subtle hover:bg-warm-accentLight hover:text-warm-accent text-warm-muted transition-colors border border-transparent hover:border-warm-accent/20">咨询/金融</button>
+                    </div>
+                </div>
+
+                <!-- 2. 改写模式选择 -->
+                <div>
+                    <span class="block text-sm font-semibold text-warm-text mb-2">
+                        2. 精修策略配置
+                    </span>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="checkbox" id="mode-data" checked class="peer sr-only">
+                            <div class="p-2.5 rounded-xl border border-warm-border bg-warm-bg peer-checked:bg-warm-accentLight peer-checked:border-warm-accent transition-all">
+                                <div class="text-xs font-semibold text-warm-text peer-checked:text-warm-accent">强数据化</div>
+                                <div class="text-[11px] text-warm-muted mt-0.5">突出规模/频次/准确率</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" id="mode-senior" checked class="peer sr-only">
+                            <div class="p-2.5 rounded-xl border border-warm-border bg-warm-bg peer-checked:bg-warm-accentLight peer-checked:border-warm-accent transition-all">
+                                <div class="text-xs font-semibold text-warm-text">大厂高级感</div>
+                                <div class="text-[11px] text-warm-muted mt-0.5">加粗小标题+业务闭环</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" id="mode-placeholder" checked class="peer sr-only">
+                            <div class="p-2.5 rounded-xl border border-warm-border bg-warm-bg peer-checked:bg-warm-accentLight peer-checked:border-warm-accent transition-all">
+                                <div class="text-xs font-semibold text-warm-text">缺失数据提示</div>
+                                <div class="text-[11px] text-warm-muted mt-0.5">严防编造，智能标注</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 3. 原简历输入区 -->
+                <div class="flex flex-col flex-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <label for="raw-resume" class="text-sm font-semibold text-warm-text">
+                            3. 粘贴原简历或单段流水账经历
+                        </label>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="loadExample('finance')" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-warm-subtle hover:bg-warm-border/70 text-warm-text transition-colors">
+                                填入财务小白示例
+                            </button>
+                            <button type="button" onclick="loadExample('ops')" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-warm-subtle hover:bg-warm-border/70 text-warm-text transition-colors">
+                                填入运营小白示例
+                            </button>
+                        </div>
+                    </div>
+                    <textarea 
+                        id="raw-resume" 
+                        rows="12"
+                        placeholder="把你原本平铺直叙的简历内容粘贴在这里...&#10;例如：&#10;姓名：林晓明，电话：138xxxx0000，邮箱：lin@example.com&#10;教育背景：某某大学 会计学 本科 2023-2027&#10;实习经历：在事务所实习，帮商场算了200多家店的分成，对了很多流水，写了30份报告..."
+                        class="w-full p-3.5 text-sm leading-relaxed bg-warm-bg border border-warm-border rounded-xl focus:outline-none focus:border-warm-accent focus:ring-2 focus:ring-warm-accent/15 resize-y transition-all"
+                    ></textarea>
+                </div>
+
+                <!-- 一键智能精修按钮 -->
+                <button 
+                    id="polish-btn"
+                    type="button" 
+                    onclick="polishResume()"
+                    class="w-full py-3.5 px-5 rounded-xl bg-warm-accent hover:bg-warm-accentHover active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-warm-accent/20 transition-all flex items-center justify-center gap-2"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    <span id="polish-btn-text">一键智能精修 · 生成高级数据化简历</span>
+                </button>
+            </div>
+
+            <!-- 底部方法论提示卡片 -->
+            <div class="bg-warm-subtle/80 rounded-2xl border border-warm-border p-4 text-xs text-warm-muted leading-relaxed">
+                <div class="font-semibold text-warm-text mb-1 flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-warm-accent" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                    MetricCV 高级改写核心公式
+                </div>
+                <p><strong>【4-10字专业小标题】</strong>：深度参与/主导 [业务场景与规模]；结合 [准则/工具/方法论]，拉通 [跨部门或上下游流程]，完成 [量化成果与频次]，实现 [准确率/效率提升/闭环结果]。</p>
+            </div>
+        </section>
+
+        <!-- 右侧面板：双视图展示与编辑 (7列) -->
+        <section class="lg:col-span-7 flex flex-col gap-4">
+            
+            <!-- 顶部视图切换与操作工具栏 -->
+            <div class="no-print bg-warm-card rounded-2xl border border-warm-border px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <!-- 双视图切换 Tab -->
+                <div class="inline-flex p-1 bg-warm-subtle rounded-xl border border-warm-border/60">
+                    <button id="tab-preview" onclick="switchTab('preview')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-warm-card text-warm-text shadow-sm transition-all">
+                        A4 高级简历成稿
+                    </button>
+                    <button id="tab-diagnosis" onclick="switchTab('diagnosis')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-warm-muted hover:text-warm-text transition-all flex items-center gap-1.5">
+                        改写诊断与前后对比
+                        <span id="diagnosis-badge" class="hidden text-[10px] px-1.5 py-0.2 rounded-full bg-warm-accent text-white">已生成</span>
+                    </button>
+                </div>
+
+                <!-- 导出与复制操作 -->
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="copyMarkdown()" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-warm-border bg-warm-bg hover:bg-warm-subtle text-warm-text transition-colors flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        复制 Markdown
+                    </button>
+                    <button type="button" onclick="exportPDF()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-warm-text hover:bg-black text-white transition-colors flex items-center gap-1.5 shadow-sm">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        一键导出 PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- 加载中骨架屏与步骤提示 -->
+            <div id="loading-panel" class="hidden no-print bg-warm-card rounded-2xl border border-warm-border p-8 shadow-sm">
+                <div class="flex flex-col items-center justify-center text-center mb-8">
+                    <div class="w-10 h-10 rounded-full border-3 border-warm-accent/20 border-t-warm-accent animate-spin mb-3"></div>
+                    <h3 id="loading-step-text" class="text-sm font-semibold text-warm-text">正在深度解析原简历结构与业务场景...</h3>
+                    <p class="text-xs text-warm-muted mt-1">AI 正在提炼专业小标题、构建业务闭环并校验量化维度</p>
+                </div>
+                <div class="space-y-4 max-w-2xl mx-auto">
+                    <div class="h-6 w-1/3 rounded-md skeleton mx-auto"></div>
+                    <div class="h-3 w-2/3 rounded-md skeleton mx-auto"></div>
+                    <div class="h-px bg-warm-border my-4"></div>
+                    <div class="h-4 w-1/4 rounded-md skeleton"></div>
+                    <div class="h-3 w-full rounded-md skeleton"></div>
+                    <div class="h-3 w-11/12 rounded-md skeleton"></div>
+                    <div class="h-4 w-1/4 rounded-md skeleton mt-6"></div>
+                    <div class="h-3 w-full rounded-md skeleton"></div>
+                    <div class="h-3 w-5/6 rounded-md skeleton"></div>
+                    <div class="h-3 w-full rounded-md skeleton"></div>
+                </div>
+            </div>
+
+            <!-- 视图一：A4 高级简历成稿（所见即所得） -->
+            <div id="print-area-wrapper" class="w-full">
+                <!-- 行内编辑微提示 -->
+                <div class="no-print flex items-center justify-between text-xs text-warm-muted mb-2 px-1">
+                    <span>💡 提示：可直接点击下方 A4 纸张中的任意文字进行微调；橘色虚线框为建议补充的真实数据。</span>
+                </div>
+
+                <div id="a4-resume-container" class="a4-paper rounded-sm" contenteditable="true" spellcheck="false">
+                    <!-- 默认展示一份极简高级商务范例，由 JS 初始化渲染 -->
+                </div>
+            </div>
+
+            <!-- 视图二：改写诊断与前后对比 -->
+            <div id="diagnosis-panel" class="hidden no-print flex flex-col gap-5">
+                <!-- 4 维度评分卡 -->
+                <div class="bg-warm-card rounded-2xl border border-warm-border p-5 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h3 class="text-sm font-bold text-warm-text">简历高级度 4 维度诊断</h3>
+                        <span id="overall-score-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-warm-accentLight text-warm-accent">综合评分：-- / 100</span>
+                    </div>
+                    <div id="scores-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                        <!-- 动态渲染 4 维度进度条 -->
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-warm-bg border border-warm-border/80 text-xs text-warm-text leading-relaxed">
+                        <span class="font-semibold text-warm-accent">综合精修点评：</span>
+                        <span id="overall-comment">请点击左侧“一键智能精修”生成针对您简历的深度诊断报告。</span>
+                    </div>
+                </div>
+
+                <!-- 逐条前后对比卡片 -->
+                <div class="flex flex-col gap-3">
+                    <h3 class="text-sm font-bold text-warm-text px-1">逐条改写对比（流水账 → 数据化高级版）</h3>
+                    <div id="comparisons-list" class="flex flex-col gap-3">
+                        <!-- 动态渲染对比卡片 -->
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. 内置流水账示例数据（供用户一键体验）
+        // =========================================================================
+        const EXAMPLES = {
+            finance: `姓名：林嘉宁
+电话：138-0013-8000 | 邮箱：linjianing@example.com | 求职意向：财务管理 / 财务支持与结算（2027届本科）
+教育背景：
+2023.09 - 2027.06 某财经大学 会计学 本科
+主修财务会计、税法、审计学、统计学，熟悉中国会计准则。
+
+实习经历：
+2026.05 - 2026.08 某会计师事务所 审计实习生
+1. 在事务所实习，帮一个大商场算了200多家店的分成，对了很多微信支付宝和系统的流水，没有出错。
+2. 平时帮老师整理财务数据，写了30多份工作底稿和报告。
+3. 参加了一个单位的资产清查，去现场盘点了800多项固定资产，找出了账实不符的地方并提了建议。
+
+校园与项目经历：
+2025.09 - 2026.04 国际学生组织 财务部长
+1. 负责社团4个项目的财务工作，制定了收费和退费规则，审核了80多份合同。
+2. 负责每个月的记账和报销，开了150多张发票，核对资金流水，没有出现坏账。
+
+专业技能：
+会用 Excel 做透视表和函数，会一点 Python 处理数据，英语六级，平时也会用 ChatGPT 辅助写公式和查准则。`,
+
+            ops: `姓名：陈思远
+电话：139-1234-5678 | 邮箱：chensiyuan@example.com | 求职意向：互联网用户运营 / 商业化运营
+教育背景：
+2022.09 - 2026.06 某重点大学 市场营销 本科
+GPA 3.7/4.0，担任院学生会宣传部部长。
+
+实习经历：
+2025.06 - 2025.10 某互联网内容社区 运营实习生
+1. 负责每天在社群里发活动通知，维护了十几个微信群，回答用户问题，提升群里的活跃度。
+2. 帮部门策划了暑期拉新活动，写了几篇推文和海报文案，带来了不少新用户注册。
+3. 每周整理一次后台数据，看看哪些活动效果好，做PPT给老板汇报。
+
+项目经历：
+2024.10 - 2025.03 校园二手闲置小程序 联合发起人
+1. 负责拉校园里的同学来用小程序，在宿舍楼发传单和找校园墙推广，最后有几千个同学注册。
+2. 收集大家使用时的吐槽，反馈给写代码的同学改了几个版本，让下单流程变简单了。
+
+专业技能：
+熟练使用 Excel、PPT、秀米排版，懂一点 SQL 查询，了解短视频运营和公众号运营。`
+        };
+
+        // =========================================================================
+        // 2. 默认初始简历状态（参考顶尖单页极简商务简历标准）
+        // =========================================================================
+        let currentResumeData = {
+            basicInfo: {
+                name: "秦佳颖",
+                contactLine: "(+86) 19947470291  |  qinjiaying78@gmail.com  |  求职意向：财务管理 / 财务支持与结算（2027届本科）",
+                portfolio: "个人作品集：https://qinjiaying78-cloud.github.io/Finance-Workbench/"
+            },
+            education: [
+                {
+                    school: "赫瑞瓦特大学（马来西亚校区）",
+                    degree: "会计与商业金融 | 本科（2+2中外联合培养）",
+                    period: "2025.09 - 2027.05（预计）",
+                    details: "核心课程与准则：全英文修读财务会计、商业金融、财务报告与管理控制；熟练掌握中国企业会计准则（CAS）及国际财务报告准则（IFRS），深度理解互联网平台场景下的总额法/净额法收入确认、多方分成结算与报表编制底层逻辑。"
+                },
+                {
+                    school: "南昌大学（211 / 双一流）",
+                    degree: "会计与商业金融 | 本科阶段学习",
+                    period: "2023.09 - 2025.05",
+                    details: "完成国内本科阶段财务会计、税法实务、经济法及统计学核心模块学习，打下扎实的中国税制、账务处理与数据分析基础。"
+                }
+            ],
+            internships: [
+                {
+                    company: "广东粤信会计师事务所有限公司 · 审计部",
+                    role: "审计与财务实习生",
+                    period: "2026.05 - 2026.08",
+                    bullets: [
+                        {
+                            title: "平台商户分成结算与大体量流水核对",
+                            content: "深度参与粤海天河城商业平台 200+ 家合作商户的年度分成收入核算与专项审计；结合合同中的保底抽成、阶梯分成及营销补贴分摊规则，拉通前端业务订单流水、第三方支付渠道（微信/支付宝/银联）清分账单与 ERP 财务总账，完成 10万+ 条交易流水交叉核对，回函与结算数据准确率达 100%。"
+                        },
+                        {
+                            title: "财务信息化优化与跨团队数据协同",
+                            content: "负责内外审计及管理层所需财务数据的整理与口径拉通，独立编制 30+ 份核心工作底稿与专项报告，确保数据溯源清晰、口径统一。"
+                        },
+                        {
+                            title: "大型资产清查与内控合规闭环",
+                            content: "参与省科协专项资产清查项目，完成 800+ 项固定资产与无形资产的实地盘点、折旧摊销复核与台账比对，梳理账实差异并输出合规整改建议，保障财务内控与数据留存闭环。"
+                        }
+                    ]
+                }
+            ],
+            projects: [
+                {
+                    name: "AI 财务自动化与内控工作台（ClearLedger / 简账）",
+                    role: "个人独立发起与开发者",
+                    period: "2026.03 - 至今",
+                    bullets: [
+                        {
+                            title: "AI 驱动的智能对账与凭证自动化",
+                            content: "针对中小微企业财务数字化转型痛点，独立设计并研发财务管理与内控 Web 应用；内置智能三单匹配（业务订单、支付流水、发票/收据）与票据识别引擎，实现大体量流水一键自动化对账、差异预警及标准化记账凭证自动生成，显著降低人工对账成本。"
+                        }
+                    ]
+                },
+                {
+                    name: "AIESEC（国际经济学商学学生联合会）",
+                    role: "财务与法务主管（OCFL）",
+                    period: "2025.09 - 2026.04",
+                    bullets: [
+                        {
+                            title: "业务支持与财务结算方案设计",
+                            content: "深入对接 4 大跨国项目及社区合作业务需求；结合会计准则从 0 到 1 设计覆盖分期收入确认节点、阶梯收费标准及退费结算规则的财务方案，独立审核并落地 80+ 份业务合作合同。"
+                        },
+                        {
+                            title: "月结/季结关账与发票税务合规管理",
+                            content: "统筹管理 150+ 笔发票开具、跨境/本地资金结算及成本费用报销，建立“业务合同—结算单—资金流水—账面核算”四维核对闭环，实现对内对外口径 100% 合规一致、零坏账差异。"
+                        }
+                    ]
+                }
+            ],
+            skills: [
+                {
+                    category: "财务管理与账务实务",
+                    content: "扎实掌握 CAS 及 IFRS 准则，熟悉互联网平台场景下的收入确认（总额法/净额法）、分成结算规则、税务发票合规及月/季/年结报表编制。"
+                },
+                {
+                    category: "数据分析与财务信息化",
+                    content: "精通 Excel（XLOOKUP、数据透视表、Power Query 多表动态勾稽）及 Python（Pandas 大数据量流水清洗与自动化对账脚本）。"
+                },
+                {
+                    category: "AI 与 Agent 赋能财务",
+                    content: "深度掌握主流大模型及 AI Agent 智能体工作流编排；擅长利用 AI 辅助解析多语种结算规则、生成自动化核对脚本，具备极强的数字化创新落地能力。"
+                }
+            ],
+            diagnosis: {
+                overallScore: 95,
+                scores: {
+                    quantification: 96,
+                    professionalism: 95,
+                    structure: 96,
+                    closure: 93
+                },
+                overallComment: "当前展示为「简塑 · MetricCV」标杆单页商务简历范例。您可以点击左侧“填入财务小白示例”或粘贴自己的原简历，体验 AI 将普通流水账一键蜕变为同等高级水准的过程。",
+                comparisons: [
+                    {
+                        before: "在事务所实习，帮商场算了200多家店的分成，对了很多流水，写了30份报告。",
+                        after: "平台商户分成结算与大体量流水核对：深度参与商业平台 200+ 家合作商户的年度分成收入核算与专项审计；结合保底抽成与阶梯分成规则，拉通前端业务订单流水、第三方支付清分账单与 ERP 总账，完成 [建议补充: XX万+] 条交易流水交叉核对，独立编制 30+ 份核心工作底稿与专项报告，结算与回函准确率达 100%。",
+                        techniques: ["提炼8字专业小标题", "补充多方对账业务闭环", "缺失数据智能标红提示"]
+                    }
+                ]
+            }
+        };
+
+        // =========================================================================
+        // 3. UI 交互与辅助函数
+        // =========================================================================
+        function setRole(roleText) {
+            document.getElementById('target-role').value = roleText;
+            showToast(`已切换目标方向：${roleText}`);
+        }
+
+        function loadExample(type) {
+            document.getElementById('raw-resume').value = EXAMPLES[type];
+            if (type === 'finance') {
+                document.getElementById('target-role').value = '财务管理 / 财务支持与结算';
+            } else {
+                document.getElementById('target-role').value = '互联网用户运营 / 商业化运营';
+            }
+            showToast('已填入流水账示例，点击下方按钮即可一键精修！');
+        }
+
+        function switchTab(tabName) {
+            const previewWrapper = document.getElementById('print-area-wrapper');
+            const diagnosisPanel = document.getElementById('diagnosis-panel');
+            const tabPreview = document.getElementById('tab-preview');
+            const tabDiagnosis = document.getElementById('tab-diagnosis');
+
+            if (tabName === 'preview') {
+                previewWrapper.classList.remove('hidden');
+                diagnosisPanel.classList.add('hidden');
+                tabPreview.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-warm-card text-warm-text shadow-sm transition-all';
+                tabDiagnosis.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-warm-muted hover:text-warm-text transition-all flex items-center gap-1.5';
+            } else {
+                previewWrapper.classList.add('hidden');
+                diagnosisPanel.classList.remove('hidden');
+                tabDiagnosis.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-warm-card text-warm-text shadow-sm transition-all flex items-center gap-1.5';
+                tabPreview.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-warm-muted hover:text-warm-text transition-all';
+            }
+        }
+
+        function showToast(message, isError = false) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg border transition-all duration-300 transform translate-y-2 opacity-0 ${
+                isError 
+                    ? 'bg-red-50 text-red-700 border-red-200' 
+                    : 'bg-warm-text text-white border-warm-text'
+            }`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // 高亮 [建议补充: ...] 或 [待补充: ...] 占位符
+        function formatPlaceholders(text) {
+            if (!text) return '';
+            const escaped = text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+            return escaped.replace(/\[(建议补充|待补充)[^\]]*\]/g, (match) => {
+                return `<span class="placeholder-tag" title="点击此处替换为您的真实数据">${match}</span>`;
+            });
+        }
+
+        // =========================================================================
+        // 4. 渲染 A4 高级简历成稿
+        // =========================================================================
+        function renderResume(data) {
+            const container = document.getElementById('a4-resume-container');
+            const info = data.basicInfo || {};
+
+            let html = `
+                <!-- 顶部个人信息区 -->
+                <div class="text-center mb-3">
+                    <h1 class="text-2xl font-bold tracking-wider text-black mb-1">${formatPlaceholders(info.name || '姓名')}</h1>
+                    <div class="text-[12.5px] text-neutral-800 leading-snug">${formatPlaceholders(info.contactLine || '')}</div>
+                    ${info.portfolio ? `<div class="text-[12px] text-neutral-700 mt-0.5">${formatPlaceholders(info.portfolio)}</div>` : ''}
+                </div>
+            `;
+
+            // 教育背景
+            if (data.education && data.education.length > 0) {
+                html += `<div class="resume-section-title">教育背景</div>`;
+                data.education.forEach(edu => {
+                    html += `
+                        <div class="mb-2">
+                            <div class="resume-item-header">
+                                <div>
+                                    <span class="font-bold text-[13.5px] text-black">${formatPlaceholders(edu.school)}</span>
+                                    <span class="mx-1.5 text-neutral-400">|</span>
+                                    <span class="font-medium text-neutral-900">${formatPlaceholders(edu.degree)}</span>
+                                </div>
+                                <div class="text-[12.5px] font-medium text-neutral-800 shrink-0 ml-4">${formatPlaceholders(edu.period)}</div>
+                            </div>
+                            ${edu.details ? `<div class="resume-bullet text-neutral-800">${formatPlaceholders(edu.details)}</div>` : ''}
+                        </div>
+                    `;
+                });
+            }
+
+            // 实习 / 工作经历
+            if (data.internships && data.internships.length > 0) {
+                html += `<div class="resume-section-title">实习 / 工作经历</div>`;
+                data.internships.forEach(exp => {
+                    html += `
+                        <div class="mb-2.5">
+                            <div class="resume-item-header">
+                                <div>
+                                    <span class="font-bold text-[13.5px] text-black">${formatPlaceholders(exp.company)}</span>
+                                    <span class="mx-1.5 text-neutral-400">|</span>
+                                    <span class="font-semibold text-neutral-900">${formatPlaceholders(exp.role)}</span>
+                                </div>
+                                <div class="text-[12.5px] font-medium text-neutral-800 shrink-0 ml-4">${formatPlaceholders(exp.period)}</div>
+                            </div>
+                            <div class="mt-1">
+                                ${(exp.bullets || []).map(b => `
+                                    <div class="resume-bullet text-neutral-900">
+                                        <span class="font-bold text-black">${formatPlaceholders(b.title)}：</span>${formatPlaceholders(b.content)}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            // 项目与校园经历
+            if (data.projects && data.projects.length > 0) {
+                html += `<div class="resume-section-title">项目与校园经历</div>`;
+                data.projects.forEach(proj => {
+                    html += `
+                        <div class="mb-2.5">
+                            <div class="resume-item-header">
+                                <div>
+                                    <span class="font-bold text-[13.5px] text-black">${formatPlaceholders(proj.name)}</span>
+                                    ${proj.role ? `<span class="mx-1.5 text-neutral-400">|</span><span class="font-semibold text-neutral-900">${formatPlaceholders(proj.role)}</span>` : ''}
+                                </div>
+                                <div class="text-[12.5px] font-medium text-neutral-800 shrink-0 ml-4">${formatPlaceholders(proj.period)}</div>
+                            </div>
+                            <div class="mt-1">
+                                ${(proj.bullets || []).map(b => `
+                                    <div class="resume-bullet text-neutral-900">
+                                        <span class="font-bold text-black">${formatPlaceholders(b.title)}：</span>${formatPlaceholders(b.content)}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            // 专业技能与综合素质
+            if (data.skills && data.skills.length > 0) {
+                html += `<div class="resume-section-title">专业技能与综合素质</div>`;
+                html += `<div class="mt-1">`;
+                data.skills.forEach(skill => {
+                    html += `
+                        <div class="resume-bullet text-neutral-900">
+                            <span class="font-bold text-black">${formatPlaceholders(skill.category)}：</span>${formatPlaceholders(skill.content)}
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // =========================================================================
+        // 5. 渲染 4 维度诊断与前后对比视图
+        // =========================================================================
+        function renderDiagnosis(diag) {
+            if (!diag) return;
+
+            document.getElementById('overall-score-badge').textContent = `综合评分：${diag.overallScore || 0} / 100`;
+            document.getElementById('overall-comment').textContent = diag.overallComment || '';
+
+            const dimensions = [
+                { key: 'quantification', label: '数据量化度', desc: '规模、频次、效率与准确率呈现' },
+                { key: 'professionalism', label: '专业术语与业务深度', desc: '行业黑话、准则与方法论匹配' },
+                { key: 'structure', label: '小标题提炼与结构化', desc: '4-10字核心抓手一眼抓取' },
+                { key: 'closure', label: '闭环与结果导向', desc: '行动-协同-闭环-结果逻辑链' }
+            ];
+
+            const scoresGrid = document.getElementById('scores-grid');
+            scoresGrid.innerHTML = dimensions.map(dim => {
+                const score = (diag.scores && diag.scores[dim.key]) || 0;
+                return `
+                    <div class="p-3 rounded-xl bg-warm-bg border border-warm-border/70">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-semibold text-warm-text">${dim.label}</span>
+                            <span class="text-xs font-bold text-warm-accent">${score} 分</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-warm-border rounded-full overflow-hidden mb-1.5">
+                            <div class="h-full bg-warm-accent rounded-full transition-all duration-700" style="width: ${score}%"></div>
+                        </div>
+                        <div class="text-[11px] text-warm-muted">${dim.desc}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const compList = document.getElementById('comparisons-list');
+            const comparisons = diag.comparisons || [];
+            if (comparisons.length === 0) {
+                compList.innerHTML = `<div class="text-xs text-warm-muted p-4 bg-warm-card rounded-xl border border-warm-border">暂无逐条对比数据。</div>`;
+                return;
+            }
+
+            compList.innerHTML = comparisons.map((item, idx) => `
+                <div class="bg-warm-card rounded-2xl border border-warm-border p-4 shadow-sm flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-warm-muted">精修案例 #${idx + 1}</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${(item.techniques || []).map(t => `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-warm-accentLight text-warm-accent border border-warm-accent/20">${t}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="p-3 rounded-xl bg-warm-subtle/80 border border-warm-border/60">
+                            <div class="text-[11px] font-semibold text-warm-muted mb-1">修改前（流水账）</div>
+                            <p class="text-xs text-warm-text/80 leading-relaxed">${formatPlaceholders(item.before)}</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-warm-accentLight/40 border border-warm-accent/30">
+                            <div class="text-[11px] font-semibold text-warm-accent mb-1">修改后（数据化高级版）</div>
+                            <p class="text-xs text-warm-text leading-relaxed">${formatPlaceholders(item.after)}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // =========================================================================
+        // 6. 导出 PDF 与 复制 Markdown
+        // =========================================================================
+        function exportPDF() {
+            // 确保当前处于预览视图再打印
+            switchTab('preview');
+            setTimeout(() => {
+                window.print();
+            }, 100);
+        }
+
+        function copyMarkdown() {
+            const d = currentResumeData;
+            if (!d) return;
+
+            let md = `# ${d.basicInfo?.name || ''}\n`;
+            if (d.basicInfo?.contactLine) md += `${d.basicInfo.contactLine}\n`;
+            if (d.basicInfo?.portfolio) md += `${d.basicInfo.portfolio}\n`;
+            md += `\n`;
+
+            if (d.education?.length) {
+                md += `## 教育背景\n`;
+                d.education.forEach(e => {
+                    md += `**${e.school}** | ${e.degree} (${e.period})\n`;
+                    if (e.details) md += `- ${e.details}\n`;
+                });
+                md += `\n`;
+            }
+
+            if (d.internships?.length) {
+                md += `## 实习 / 工作经历\n`;
+                d.internships.forEach(exp => {
+                    md += `**${exp.company}** | ${exp.role} (${exp.period})\n`;
+                    (exp.bullets || []).forEach(b => {
+                        md += `- **${b.title}**：${b.content}\n`;
+                    });
+                    md += `\n`;
+                });
+            }
+
+            if (d.projects?.length) {
+                md += `## 项目与校园经历\n`;
+                d.projects.forEach(p => {
+                    md += `**${p.name}** ${p.role ? '| ' + p.role : ''} (${p.period})\n`;
+                    (p.bullets || []).forEach(b => {
+                        md += `- **${b.title}**：${b.content}\n`;
+                    });
+                    md += `\n`;
+                });
+            }
+
+            if (d.skills?.length) {
+                md += `## 专业技能与综合素质\n`;
+                d.skills.forEach(s => {
+                    md += `- **${s.category}**：${s.content}\n`;
+                });
+            }
+
+            // 使用兼容 iframe 的 document.execCommand('copy')
+            const textarea = document.createElement('textarea');
+            textarea.value = md;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('已复制 Markdown 格式简历到剪贴板！');
+            } catch (err) {
+                showToast('复制失败，请手动选中复制。', true);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // =========================================================================
+        // 7. 集成 Gemini API（含结构化 JSON Schema 与指数退避重试）
+        // =========================================================================
+        async function fetchWithRetry(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) {
+                        return await response.json();
+                    }
+                    if (response.status === 429 || response.status >= 500) {
+                        if (i < maxRetries - 1) {
+                            await new Promise(res => setTimeout(res, delay));
+                            delay *= 2;
+                            continue;
+                        }
+                    }
+                    const errorText = await response.text();
+                    throw new Error(`API 请求失败 (${response.status}): ${errorText}`);
+                } catch (err) {
+                    if (i === maxRetries - 1) throw err;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function polishResume() {
+            const rawText = document.getElementById('raw-resume').value.trim();
+            const targetRole = document.getElementById('target-role').value.trim() || '通用名企岗位';
+            const modeData = document.getElementById('mode-data').checked;
+            const modeSenior = document.getElementById('mode-senior').checked;
+            const modePlaceholder = document.getElementById('mode-placeholder').checked;
+
+            if (!rawText) {
+                showToast('请先粘贴原简历内容，或点击右上角“填入示例”体验！', true);
+                document.getElementById('raw-resume').focus();
+                return;
+            }
+
+            // 切换加载状态
+            const btn = document.getElementById('polish-btn');
+            const btnText = document.getElementById('polish-btn-text');
+            const loadingPanel = document.getElementById('loading-panel');
+            const previewWrapper = document.getElementById('print-area-wrapper');
+            const diagnosisPanel = document.getElementById('diagnosis-panel');
+            const stepText = document.getElementById('loading-step-text');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-70', 'cursor-not-allowed');
+            btnText.textContent = 'AI 正在深度精修中...';
+            previewWrapper.classList.add('hidden');
+            diagnosisPanel.classList.add('hidden');
+            loadingPanel.classList.remove('hidden');
+
+            const steps = [
+                '正在深度解析原简历结构与业务场景...',
+                `正在匹配「${targetRole}」行业专业术语与方法论...`,
+                '正在提炼 4-10 字核心小标题并构建业务闭环...',
+                '正在校验数据真实性，标注缺失指标占位符...'
+            ];
+            let stepIdx = 0;
+            const stepTimer = setInterval(() => {
+                stepIdx = (stepIdx + 1) % steps.length;
+                stepText.textContent = steps[stepIdx];
+            }, 1800);
+
+            const systemPrompt = `你是「简塑 · MetricCV」首席简历精修专家，曾任世界500强、四大及一线互联网大厂资深 HRD 与业务面试官。
+你的任务是将用户提供的普通、流水账式简历，改写成具备“大厂/名企高级感、强数据化、强业务闭环”的顶尖单页中文简历。
+
+【严格遵守的改写规范】
+1. 目标岗位/行业：${targetRole}。请精准使用该行业的专业术语、准则与方法论。
+2. 句式公式：每条经历的 bullet 必须拆分为：
+   - title（4-10字专业核心小标题，不含冒号）
+   - content（深度参与/主导/独立搭建 [业务场景与规模数据]；结合 [专业方法论/准则/工具]，拉通/打通 [跨部门或上下游流程]，完成 [量化成果与频次]，实现 [准确率/效率提升/合规闭环等结果]。）
+3. 严防幻觉（最高优先级）：
+   ${modePlaceholder ? '- 如果原文本没有提供具体数字（如人数、金额、条数、提升百分比等），严禁编造具体数值！必须使用 `[建议补充: XX+家]`、`[建议补充: XX%]`、`[建议补充: XX万+]` 等格式提示用户替换为真实数据。' : '- 尽量保留原数据，不要凭空捏造夸大的虚假业绩。'}
+4. 策略偏好：
+   - 强数据化：${modeData ? '开启（重点突出规模、频次、效率、准确率）' : '适中'}
+   - 大厂高级感：${modeSenior ? '开启（强结构化、跨部门协同与业务闭环）' : '适中'}
+5. 如果用户只粘贴了单段经历，请依然完整返回结构化 JSON（缺失的板块如 education 可留空数组 []，basicInfo 可用占位符提示）。`;
+
+            const responseSchema = {
+                type: "OBJECT",
+                properties: {
+                    basicInfo: {
+                        type: "OBJECT",
+                        properties: {
+                            name: { type: "STRING" },
+                            contactLine: { type: "STRING", description: "一行精致排列的电话 | 邮箱 | 求职意向" },
+                            portfolio: { type: "STRING", description: "个人作品集或主页链接，若无则为空字符串" }
+                        },
+                        required: ["name", "contactLine"]
+                    },
+                    education: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                school: { type: "STRING" },
+                                degree: { type: "STRING" },
+                                period: { type: "STRING" },
+                                details: { type: "STRING" }
+                            },
+                            required: ["school", "degree", "period"]
+                        }
+                    },
+                    internships: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                company: { type: "STRING" },
+                                role: { type: "STRING" },
+                                period: { type: "STRING" },
+                                bullets: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            title: { type: "STRING", description: "4-10字专业小标题，不带冒号" },
+                                            content: { type: "STRING", description: "数据化与业务闭环正文" }
+                                        },
+                                        required: ["title", "content"]
+                                    }
+                                }
+                            },
+                            required: ["company", "role", "period", "bullets"]
+                        }
+                    },
+                    projects: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                name: { type: "STRING" },
+                                role: { type: "STRING" },
+                                period: { type: "STRING" },
+                                bullets: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            title: { type: "STRING" },
+                                            content: { type: "STRING" }
+                                        },
+                                        required: ["title", "content"]
+                                    }
+                                }
+                            },
+                            required: ["name", "period", "bullets"]
+                        }
+                    },
+                    skills: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                category: { type: "STRING", description: "技能分类小标题，如：数据分析与信息化" },
+                                content: { type: "STRING" }
+                            },
+                            required: ["category", "content"]
+                        }
+                    },
+                    diagnosis: {
+                        type: "OBJECT",
+                        properties: {
+                            overallScore: { type: "INTEGER", description: "改写后的综合评分 0-100" },
+                            scores: {
+                                type: "OBJECT",
+                                properties: {
+                                    quantification: { type: "INTEGER" },
+                                    professionalism: { type: "INTEGER" },
+                                    structure: { type: "INTEGER" },
+                                    closure: { type: "INTEGER" }
+                                },
+                                required: ["quantification", "professionalism", "structure", "closure"]
+                            },
+                            overallComment: { type: "STRING", description: "100字以内的综合提升点评" },
+                            comparisons: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        before: { type: "STRING", description: "原简历中的流水账原句" },
+                                        after: { type: "STRING", description: "改写后的高级数据化句子" },
+                                        techniques: {
+                                            type: "ARRAY",
+                                            items: { type: "STRING" },
+                                            description: "2-3个简短的改写技巧标签"
+                                        }
+                                    },
+                                    required: ["before", "after", "techniques"]
+                                }
+                            }
+                        },
+                        required: ["overallScore", "scores", "overallComment", "comparisons"]
+                    }
+                },
+                required: ["basicInfo", "education", "internships", "projects", "skills", "diagnosis"]
+            };
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [{ text: `请帮我精修以下简历内容，目标岗位为「${targetRole}」：\n\n${rawText}` }]
+                }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: responseSchema,
+                    temperature: 0.35
+                }
+            };
+
+            try {
+                const result = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const jsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!jsonText) {
+                    throw new Error('AI 未返回有效内容，请稍后重试。');
+                }
+
+                const parsedData = JSON.parse(jsonText);
+                currentResumeData = parsedData;
+
+                // 渲染两个视图
+                renderResume(parsedData);
+                renderDiagnosis(parsedData.diagnosis);
+
+                // 显示已生成角标并切换回 A4 预览
+                document.getElementById('diagnosis-badge').classList.remove('hidden');
+                loadingPanel.classList.add('hidden');
+                switchTab('preview');
+                showToast('精修完成！已生成 A4 高级简历与 4 维度诊断报告。');
+
+            } catch (error) {
+                console.error('Polish error:', error);
+                loadingPanel.classList.add('hidden');
+                switchTab('preview');
+                showToast(`精修遇到问题：${error.message || '网络异常，请重试'}`, true);
+            } finally {
+                clearInterval(stepTimer);
+                btn.disabled = false;
+                btn.classList.remove('opacity-70', 'cursor-not-allowed');
+                btnText.textContent = '一键智能精修 · 生成高级数据化简历';
+            }
+        }
+
+        // 页面加载完成后初始化默认示例渲染
+        window.onload = function () {
+            renderResume(currentResumeData);
+            renderDiagnosis(currentResumeData.diagnosis);
+        };
+    </script>
+</body>
+</html>
